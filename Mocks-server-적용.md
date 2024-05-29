@@ -12,37 +12,8 @@
 + 실제 결제 서비스를 연동하여 개발하는 것과 API를 연동하기위한 준비 단계가 많이 필요한 부분들이 있습니다.
   + 프로젝트의 목적은 대용량 트래픽에서의 결제 서비스 성능을 확인하려는 것이기 떄문에 실제 연동에 비중을 두지 않고 가짜 서버를 구축하기로 하였습니다.
 
+### Mocks-server(node.js)를 선택한 이유
+Spring java로 mocks server를 구축할 수 있지만 이보다 좀 더 간단하고, 결제 처리 응답 결과를 스크립트로 간단하게 작성할 수 있기 때문에 
+해당 mocks 서버 구축 방식을 선택하였습니다.
 
-### Mocks server 종류
-
-+ json-server
-  + 짧은 시간에 REST API 를 구축해주는 라이브러리입니다.
-  + npm을 이용하여 json-server를 구축할 수 있습니다.
-  + 대신 스크립트가 json으로 단순 응답만 할 수 있는 형태이기 때문에 구체적인 작업은 어렵습니다.
-
-<pre>
-<code>
-npm i -g json-server // json-server 라이브러리를 설치
-</code>
-</pre>
-
-* db.json이라는 json 파일을 생성하였다고 해보겠습니다.
-<pre>
-<code>
-{
-  "data": [
-      {
-          "id": 1,
-          "title": "테스트"
-      }
-  ]
-}
-</code>
-</pre>
-
-* json-server를 실행해보자
-<pre>
-<code>
-json-server --watch db.json --port 3001
-</code>
-</pre>
+* Mocks-server(node.js)는 노드 기반 서버이며, 설치가 간단하고 API를 스크립트를 이용하여 자유롭게 구축할 수 있습니다.
