@@ -18,6 +18,8 @@
 + json-server
   + 짧은 시간에 REST API 를 구축해주는 라이브러리입니다.
   + npm을 이용하여 json-server를 구축할 수 있습니다.
+  + 대신 스크립트가 json으로 단순 응답만 할 수 있는 형태이기 때문에 구체적인 작업은 어렵습니다.
+
 <pre>
 <code>
 npm i -g json-server // json-server 라이브러리를 설치
