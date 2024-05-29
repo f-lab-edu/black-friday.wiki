@@ -27,6 +27,20 @@ npm i -g json-server // json-server 라이브러리를 설치
 * json 파일을 생성하였다고 해보겠습니다.
 <pre>
 <code>
-db.json // json 파일 생성
+{
+  "data": [
+      {
+          "id": 1,
+          "title": "테스트"
+      }
+  ]
+}
+</code>
+</pre>
+
+* json-server를 실행해보자
+<pre>
+<code>
+json-server --watch db.json --port 3001
 </code>
 </pre>
