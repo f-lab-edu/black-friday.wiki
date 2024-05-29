@@ -24,7 +24,7 @@ npm i -g json-server // json-server 라이브러리를 설치
 </code>
 </pre>
 
-* json 파일을 생성하였다고 해보겠습니다.
+* db.json이라는 json 파일을 생성하였다고 해보겠습니다.
 <pre>
 <code>
 {
