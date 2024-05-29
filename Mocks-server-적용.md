@@ -17,3 +17,4 @@ Spring java로 mocks server를 구축할 수 있지만 이보다 좀 더 간단�
 해당 mocks 서버 구축 방식을 선택하였습니다.
 
 * Mocks-server(node.js)는 노드 기반 서버이며, 설치가 간단하고 API를 스크립트를 이용하여 자유롭게 구축할 수 있습니다.
+* [Mocks-server(node.js) 구축 방법](https://www.mocks-server.org/docs/integrations/rest-api/)
