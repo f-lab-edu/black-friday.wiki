@@ -49,6 +49,21 @@ export default function (){
 
 ![image](https://github.com/f-lab-edu/black-friday/assets/67618667/92ad46ea-1a83-420d-a004-7ccdff16e7df)
 
+
 + grafana k6 시각화 모니터링
   + 왼쪽사진(http_req_duration,요청의 총시간), 오른쪽사진(vus, 가상의 사용자)
+
 ![image](https://github.com/f-lab-edu/black-friday/assets/67618667/a7babb08-2099-4213-9eea-5384ac5c2b0e)
+
+
+* k6 Docker status 
+
+![image](https://github.com/f-lab-edu/black-friday/assets/67618667/ef251d2a-9937-4dde-b8fa-25eee8e0b874)
+
+
+* k6 결과화면
+
+![image](https://github.com/f-lab-edu/black-friday/assets/67618667/115c8329-858d-4f1e-93b9-75d6861dc744)
+
+* 기본적으로 vue가 최대 40~50 명이 지속적으로 접속하는 상황이 만들어지면 http_req_duration에서 p(95) 부분을 100ms로 유지하기가 어려웠습니다. 
+* 20명까지는 그나마 100ms 를 유지할 수 있는 것으로 보입니다. 다만 성능 테스트 와중에 잠시 네트워크가 끊기는 바람에 p(95)가 잠시 157ms 까지 지연되는 상황이 발생하여 100ms 유지에 실패했다는 결과를 받았습니다.
