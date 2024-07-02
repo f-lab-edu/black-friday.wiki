@@ -162,3 +162,42 @@ Product selectProductPessimisticLock(@Param("productNum") String productNum);
 - 왼쪽(주문결과)과 오른쪽(상품재고결과)을 비교하였을 때  주문 상품 개수와 재고 개수가 서로 50000을 넘어가지 않고 합이 50000임을 확인을 통해 적합성 검사에서 통과된 것을 알 수 있습니다.
 
 ![image](https://github.com/f-lab-edu/black-friday/assets/67618667/9adbbb64-a47f-4bf4-a635-e00b882babbf)
+<br/>
+
+### 낙관적 LOCK 테스트
+* 낙관적 락은 JPA에서 제공하는 기술로 version 컬럼을 도입하므로써 업데이트시 버전과 일치하지 않을 경우 에러를 발생시켜 동시성을 유지하는 기술입니다.
+
+> 낙관적 락 생성 쿼리
+<pre>
+<code>
+//강제로 버전을 업데이트 하는 lock 타입입니다.
+@Lock(LockModeType.OPTIMISTIC_FORCE_INCREMENT)
+@Query("select p from Product p where p.pNum = :productNum")
+Product selectProductoptimisticLock(@Param("productNum") String productNum);
+</code>
+</pre>
+<br/>
+
+
+* 낙관적 락은 코드를 어떻게 작성하냐에 따라 성능이 차이가 발생할 수 있습니다.
+* 코드 작성 별 성능을 확인해보았습니다.
+
+> 첫번째 적용한 코드
+<pre>
+<code>	
+     while(true) {
+          try{
+              orderService.insertOrderOptimisticLock(dto); //주문 처리
+          }catch (ObjectOptimisticLockingFailureException e) {
+              log.error("### 낙관적 락 버전 불일치 발생 ### {}",e.getMessage());
+          }
+      }
+  // 주문 처리시 상품의 version 컬럼 값이 불일치 할 경우 다시 while 문을 통해 재 주문처리에
+  //진입하도록 설계
+</code>
+</pre>
+
+
+> 우려 점
+* 대량의 api 요청이 발생하기 떄문에 특정 사용자에게 무한 기다림 현상이 발생할 수 있겠다는 생각이 들었습니다.
+* 왜냐하면 version 컬럼의 숫자를 통해 해당 업데이트 일치 여부를 확인하게 되는데 지속적으로 while 문을 통해 version이 불일치하게 되면 문제가 될 수 있을거라 판단 됩니다.
