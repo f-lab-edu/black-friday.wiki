@@ -1,4 +1,6 @@
-# 쿠폰 발급 동작 원리
+# 쿠폰 발급 하기
+
+## 쿠폰 발급 동작 원리
 
 > CouponProducerService
 
