@@ -118,10 +118,47 @@ SELECT
 
 
 
-왼 : 주문 결과 , 오 : 상품 재고 결과
+왼쪽 : 주문 결과 , 오른 : 상품 재고 결과
 
 초기 재고량은 1000 이었지만 오히려 1000 보다 초과하여 주문이 발생하였습니다.
 
 이유 : 동시성 이슈로 같은 재고에 대한 접근이 모두 허용되므로 이러한 원인이 발생하였습니다. 
 
 적합성 검사 x (실패)
+
+
+### 비관적 Lock을 이용한 성능 테스트
+
+
+<pre>
+<code>
+@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("select p from Product p where p.pNum = :productNum")
+Product selectProductPessimisticLock(@Param("productNum") String productNum);
+</code>
+</pre>
+
+* JPA 에서는 LocakModyType로 PESSIMISTIC_WRITE를 제공합니다. 비관적 LOCK에 해당하며 MYSQL에서 `for UPDATE`에 해당합니다.
+
+
+
+> 부하 테스트
+
+![image](https://github.com/f-lab-edu/black-friday/assets/67618667/cf3928cf-e5ce-4264-af21-cd51a67ceec4)
+
+
+
+- 총 요청 들어온 개수는 1031065번의 응답 요청이 발생을 하였습니다.
+- 요청 및 응답 처리 속도는 평균 405.44ms 를 만족하였고 95% 요청을 1000ms 아래로 잡은 내용에서는 정상적으로 작동한 것을 알 수 있습니다.
+- http_req_failed에 대한 조건인 실패율은 5% 미만이라고 하였지만, 총 85.79% 실패율을 보였습니다. 이것은 전체 1031065중  884619번이 실패하였다고 할 수 있습니다. 
+   - 다만 이 결과는 status 결과가 200이라는 전제 하에 이루어진 경우이기 때문에 이 결과는 온전히 실패한 결과라고 볼 수는 없습니다. 
+   - 왜냐하면 재고 수량 이슈에 따른 예외처리로 인한 결과 또한 실패로 간주하기 때문입니다.
+
+
+> 적합성 검사
+
+기대효과 : db lock을 사용하기 때문에 데이터 적합성에서 이슈가 없어야 합니다.
+
+- 왼쪽(주문결과)과 오른쪽(상품재고결과)을 비교하였을 때  주문 상품 개수와 재고 개수가 서로 50000을 넘어가지 않고 합이 50000임을 확인을 통해 적합성 검사에서 통과된 것을 알 수 있습니다.
+
+![image](https://github.com/f-lab-edu/black-friday/assets/67618667/9adbbb64-a47f-4bf4-a635-e00b882babbf)
