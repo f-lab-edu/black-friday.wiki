@@ -1,0 +1,86 @@
+# Lock 별 성능 테스트의 의의
+
+* Lock 종류에 따른 속도를 비교하고 더 나은 조건을 찾아가는 것에 의의를 둔다.
+* Lock을 통한 동시성 이슈 즉 적합성 검사에서의 중요성을 알아보고자 한다.
+<br/>
+
+> 제품 상품 및 재고 유효성 체크 코드
+<pre>
+<code>
+//유효성 테스트 코드
+Map<String,Object> map = new HashMap<>();
+ProductDto productDto = null;
+//상품 사용여부 체크
+if(product != null ){
+    productDto = new ProductDto(product);
+    if(productDto.getUseYn().equals("N")) {
+        return new ResultVO<>("FAIL", "중지된 상품 상품입니다.");
+    }
+}else {
+    return new ResultVO<>("FAIL", "존재하지 않는 상품입니다.");
+}
+
+List<ProductItemDto> resultItemDto = new ArrayList<>();
+
+ProductDefaultDto searchDto = new ProductDefaultDto();
+searchDto.setPNum(productDto.getPNum());
+productDto.setItemList(productRepository.selectProductItemList(searchDto));
+
+//상품 유효성 체크
+if(!productDto.getItemList().isEmpty()){
+    for(OrderItemDto itemDto : orderDto.getItemList()) {
+        for (ProductItemDto pItemDto : productDto.getItemList()) {
+            if (Objects.equals(itemDto.getPitmIdx(), pItemDto.getIdx())){
+                //개수가 작을 경우
+                if(itemDto.getPCnt() > pItemDto.getPItmCnt()){
+                    return new ResultVO<>("FAIL","신청하신 상품의 개수가 부족합니다.");
+                }
+                resultItemDto.add(pItemDto);
+            }
+        }
+    }
+}
+</code>
+</pre>
+<br/>
+
+
+> 부하 조건
+<pre>
+<code>
+stages: [
+		{duration :'1m', target : 50},
+		{duration :'3m', target : 100},
+		{duration :'5m', target : 300},
+		{duration :'8m', target : 500},
+		{duration :'5m', target : 300},
+		{duration :'3m', target : 100},
+		{duration :'1m', target : 50}
+	],
+	thresholds: {
+		http_req_duration : ['avg < 1000','p(95) < 1000'], //95%가 100ms 안에 응답되도록 해보기
+		http_req_failed: ['rate < 5.00'], //fail이 5% 아래여야함
+	}
+</code>
+</pre>
+
+
+- http_req_duration : 전체 요청중 95%는 1000ms 안에 응답이 발생해야합니다.
+- http_req_failed : api 요청에 status 가 5% 아래여야 제일 좋은 환경이라고 할 수 있습니다.
+<br/>
+
+
+### Lock을 걸지 않은 상태에서의 주문 처리 발생시 재고 현황 비교
+
+> 부하 테스트 결과
+
+![Untitled](https://github.com/f-lab-edu/black-friday/assets/67618667/82771108-fb07-47b5-9cef-aad911f03f89)
+
+- 총 요청 들어온 개수는 1031980 번의 응답 요청이 발생을 하였습니다.
+
+- 요청 및 응답 처리 속도는 평균 404.96ms 를 만족하였고 95% 요청을 1000ms 아래로 잡은 내용에서는 정상적으로 작동한것을 알 수 있습니다.
+
+- http_req_failed에 대한 조건인 실패율은 5% 미만이라고 하였지만, 총 78.83% 실패율을 보였습니다. 이것은 전체 1031980 중  813530번이 실패하였다고 할 수 있습니다. 
+  - 다만 이 결과는 status 결과가 200이라는 전제 하에 이루어진 경우이기 때문에 이 결과는 온전히 실패한 결과라고 볼 수는 없습니다.
+  - 왜냐하면 재고 수량 이슈에 따른 예외처리로 인한 결과 또한 실패로 간주하기 때문입니다.
+
