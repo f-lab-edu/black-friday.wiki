@@ -1,1 +1,1 @@
-Welcome to the black-friday wiki!
+# 블랙 프라이데이 프로젝트에 대한 개념 및 내용들을 문서화 한 Wiki입니다.
