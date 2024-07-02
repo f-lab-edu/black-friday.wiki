@@ -110,12 +110,13 @@ SELECT
   //해당 조회는 상품 번호와 주문한 개수를 조회하여 상품별로 나열했습니다.
 </code>
 </pre>
+<br/>
 
+> DB 상품 재고 결과
 
 ![image](https://github.com/f-lab-edu/black-friday/assets/67618667/907203d2-9894-4725-880e-060da6b180a9)
 
 
-> DB 상품 재고 결과
 
 왼 : 주문 결과 , 오 : 상품 재고 결과
 
